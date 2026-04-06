@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApnaMart - Complete Shopping</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f7; }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.8rem 3%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+    .logo-wrap img {
+      width: 40px; height: 40px; border-radius: 12px; object-fit: cover;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+    }
+    .logo-text { font-weight: 800; letter-spacing: -0.5px; font-size: 1.35rem; }
+
+    .search-container {
+      flex: 1; max-width: 650px; position: relative; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .search-wrapper { position: relative; width: 100%; }
+    .search-input {
+      width: 100%; padding: 0.85rem 3rem 0.85rem 1rem; border: none; border-radius: 999px;
+      font-size: 0.95rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); outline: none;
+    }
+    .search-btn {
+      position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%);
+      background: #ff6b6b; border: none; height: 2.15rem; width: 2.15rem; border-radius: 50%;
+      color: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+    }
+    .search-history {
+      position: absolute; top: 115%; left: 0; right: 0; background: white;
+      border-radius: 0 0 18px 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      max-height: 200px; overflow-y: auto; display: none; z-index: 100;
+    }
+    .search-history.show { display: block; }
+    .hist-item {
+      padding: 0.7rem 1rem; cursor: pointer; border-bottom: 1px solid #eee;
+      transition: background 0.15s; font-size: 0.9rem;
+    }
+    .hist-item:hover, .hist-item.active { background: #f0f8ff; }
+
+    .icons { display: flex; gap: 1.1rem; align-items: center; flex-shrink: 0; }
+    .icon {
+      position: relative; cursor: pointer; padding: 0.55rem; border-radius: 50%; transition: background 0.2s;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    }
+    .icon:hover { background: rgba(255,255,255,0.2); }
+    .badge {
+      background: #ff4757; color: white; border-radius: 50%; padding: 0.1rem 0.45rem; font-size: 0.7rem;
+      position: absolute; top: 0; right: 0; min-width: 1.1rem; height: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    nav {
+      background: #fff; padding: 0.9rem 3%; display: flex; gap: 1rem; font-weight: 600;
+      overflow-x: auto; border-bottom: 1px solid #e0e0e0; box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .cat {
+      padding: 0.45rem 0.95rem; border-radius: 25px; cursor: pointer; transition: all 0.18s;
+      white-space: nowrap; font-size: 0.9rem;
+    }
+    .cat.active { background: #ff6b6b; color: white; }
+    .cat:hover { background: #ffe6e6; color: #333; }
+
+    main {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.4rem;
+      padding: 1.8rem 3%; max-width: 1500px; margin: 0 auto;
+    }
+    .product {
+      background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+    }
+    .product:hover { transform: translateY(-7px); box-shadow: 0 14px 35px rgba(0,0,0,0.15); }
+    .img { height: 210px; background-size: cover; background-position: center; width: 100%; }
+    .details { padding: 1.2rem 1.3rem 1.3rem; }
+    .name {
+      font-weight: 700; margin-bottom: 0.4rem; font-size: 0.98rem; line-height: 1.3;
+      min-height: 2.5em; overflow: hidden;
+    }
+    .price-row {
+      display: flex; align-items: baseline; gap: 0.45rem; margin-bottom: 0.9rem; flex-wrap: wrap;
+    }
+    .price { font-size: 1.25rem; color: #e74c3c; font-weight: 900; }
+    .orig { text-decoration: line-through; color: #999; font-size: 0.9rem; }
+    .discount {
+      background: #ff6b6b; color: white; padding: 0.1rem 0.45rem; border-radius: 11px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .add-cart {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #333; border: none; width: 100%;
+      padding: 0.8rem; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 0.95rem;
+      transition: all 0.18s; box-shadow: 0 4px 15px rgba(255,154,158,0.4);
+    }
+    .add-cart:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,154,158,0.55); }
+
+    .modal {
+      position: fixed; top: 0; right: -450px; width: 450px; height: 100%; background: white;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.2); transition: right 0.26s ease; z-index: 2000;
+      overflow-y: auto; border-radius: 20px 0 0 20px;
+    }
+    .modal.open { right: 0; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 1.7rem 1rem;
+      border-bottom: 1px solid #eee; margin-bottom: 0.8rem;
+    }
+    .close-btn {
+      background: none; border: 1px solid #ddd; width: 2.2rem; height: 2.2rem;
+      border-radius: 50%; cursor: pointer; font-weight: bold;
+    }
+
+    .cart-item { display: flex; gap: 0.9rem; padding: 1.1rem 1.7rem; border-bottom: 1px solid #f0f0f0; }
+    .cart-img { width: 75px; height: 75px; background-size: cover; background-position: center; border-radius: 12px; }
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; margin-bottom: 0.2rem; font-size: 0.9rem; }
+    .item-price { color: #e74c3c; font-weight: 700; font-size: 1rem; }
+    .qty-group { display: flex; align-items: center; gap: 0.65rem; margin-top: 0.45rem; flex-wrap: wrap; }
+    .qty-btn {
+      background: #f8f9fa; border: 1px solid #ddd; width: 2.2rem; height: 2.2rem;
+      border-radius: 8px; cursor: pointer; font-weight: 700;
+    }
+    .qty { width: 2.2rem; height: 2.2rem; border: 1px solid #ddd; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 600; background: #fff; }
+    .remove-item {
+      background: #ff4757; color: white; border: none; width: 2.2rem; height: 2.2rem; border-radius: 8px;
+      cursor: pointer; font-size: 1.1rem;
+    }
+    .total-row {
+      font-size: 1.15rem; font-weight: 900; text-align: right; padding: 1.1rem 1.7rem;
+      color: #2c3e50; border-top: 1px solid #f0f0f0;
+    }
+    .cta-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;
+      width: calc(100% - 3.4rem); margin: 0 1.7rem 1.4rem; padding: 0.95rem; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.18s;
+    }
+
+    .order-card {
+      border: 1px solid #e0e7ff; border-radius: 12px; padding: 1rem 1.2rem; margin: 0 1.7rem 1rem;
+      background: #f8fafc; font-size: 0.88rem;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; gap: 0.6rem; }
+    .status-badge { padding: 0.35rem 0.9rem; border-radius: 25px; font-weight: 700; font-size: 0.8rem; }
+    .status.placed { background: #fef3c7; color: #92400e; }
+    .status.shipped { background: #dbeafe; color: #1e40af; }
+    .status.delivered { background: #dcfce7; color: #166534; }
+
+    .empty-state { text-align: center; padding: 2.5rem 1.7rem; color: #666; font-size: 0.98rem; }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1500; display: none;
+    }
+    .overlay.show { display: block; }
+
+    /* Visible communication button */
+    .comm-btn {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 64px;
+      height: 64px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      cursor: pointer;
+      z-index: 3000;
+      box-shadow: 0 12px 28px rgba(16,185,129,0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .comm-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 16px 32px rgba(16,185,129,0.58);
+    }
+
+    .comm-label {
+      position: fixed;
+      right: 95px;
+      bottom: 35px;
+      background: #111827;
+      color: #fff;
+      padding: 0.5rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      z-index: 3000;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+    }
+
+    #commChat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 0.85rem;
+      height: 260px;
+      overflow-y: auto;
+      background: #f9fafb;
+      margin-bottom: 0.9rem;
+      font-size: 0.88rem;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: #dcfce7;
+      color: #14532d;
+      padding: 0.6rem 0.75rem;
+      border-radius: 14px 14px 4px 14px;
+      max-width: 85%;
+      line-height: 1.45;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: #eef2ff;
+      color: #312e81;
+      padding: 0.6rem 0.75rem;
+      border-radius: 14px 14px 14px 4px;
+      max-width: 88%;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; align-items: stretch; padding: 0.8rem 1rem 1rem; }
+      .search-container { order: 2; width: 100%; }
+      .icons { order: 3; align-self: flex-end; margin-top: 0.2rem; }
+      .logo-wrap { order: 1; }
+      .modal { width: 100%; right: -100%; border-radius: 0; }
+      main { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); padding: 1.3rem 1rem 2rem; }
+      .comm-btn { width: 58px; height: 58px; right: 14px; bottom: 14px; font-size: 1.5rem; }
+      .comm-label { right: 80px; bottom: 24px; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-wrap">
+      <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&h=200&fit=crop" alt="ApnaMart Logo" />
+      <div class="logo-text">ApnaMart</div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-wrapper">
+        <input id="searchInput" class="search-input" placeholder="Search mobiles, shoes, groceries, books..." onkeydown="app.handleSearchKey(event)" />
+        <button class="search-btn" onclick="app.search()">Go</button>
+        <div class="search-history" id="searchHist"></div>
+      </div>
+    </div>
+
+    <div class="icons">
+      <div class="icon" onclick="app.toggleTrack()">📦 <span class="badge" id="orderBadge">0</span></div>
+      <div class="icon" onclick="app.toggleCart()">🛒 <span class="badge" id="cartBadge">0</span></div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="cat active" data-cat="all" onclick="app.filterCat(this,'all')">All Products</div>
+    <div class="cat" data-cat="electronics" onclick="app.filterCat(this,'electronics')">Electronics</div>
+    <div class="cat" data-cat="clothing" onclick="app.filterCat(this,'clothing')">Clothing</div>
+    <div class="cat" data-cat="books" onclick="app.filterCat(this,'books')">Books</div>
+    <div class="cat" data-cat="home" onclick="app.filterCat(this,'home')">Home & Kitchen</div>
+    <div class="cat" data-cat="groceries" onclick="app.filterCat(this,'groceries')">Groceries</div>
+    <div class="cat" data-cat="accessories" onclick="app.filterCat(this,'accessories')">Accessories</div>
+  </nav>
+
+  <main id="productGrid"></main>
+
+  <div class="overlay" id="overlay" onclick="app.closeAll()"></div>
+
+  <div class="modal" id="cartModal">
+    <div class="modal-header">
+      <h2>🛒 Shopping Cart</h2>
+      <button class="close-btn" onclick="app.closeCart()">&times;</button>
+    </div>
+    <div id="cartItemsList"></div>
+    <div class="total-row">Grand Total: ₹<span id="grandTotal">0</span></div>
+    <button class="cta-btn" onclick="app.placeOrder()">✅ Place Order Now</button>
+  </div>
+
+  <div class="modal" id="trackModal">
+    <div class="modal-header">
+      <h2>📦 Track Orders</h2>
+      <button class="close-btn" onclick="app.closeTrack()">&times;</button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+
+  <!-- Communication button clearly visible -->
+  <div class="comm-label">Ask Product Query</div>
+  <button class="comm-btn" onclick="app.toggleComm()" aria-label="Open product communication">💬</button>
+
+  <div class="modal" id="commModal">
+    <div class="modal-header">
+      <h2>💬 Product Communication</h2>
+      <button class="close-btn" onclick="app.closeComm()">&times;</button>
+    </div>
+    <div style="padding:1.2rem 1.7rem 1rem; font-size:0.9rem; color:#444;">
+      <div style="margin-bottom:0.7rem; line-height:1.5;">
+        Ask any question about product price, category, discount, delivery, warranty, return, or availability.
+      </div>
+      <div id="commChat">
+        <div class="msg-bot">👋 Hi! Ask me about any product. Example: "price of iPhone", "discount on Nike shoes", "warranty for Sony headphones".</div>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <input id="commInput" type="text" placeholder="Enter your product question..." onkeydown="app.handleCommKey(event)" style="flex:1; padding:0.7rem 0.85rem; border-radius:10px; border:1px solid #d1d5db; outline:none; font-size:0.9rem;" />
+        <button onclick="app.sendComm()" style="padding:0.7rem 1rem; border-radius:10px; border:none; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:#fff; font-weight:600; cursor:pointer;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class ApnaMartApp {
+      constructor() {
+        this.products = [
+          {id:1,name:"Apple iPhone 16 Pro Max 256GB",price:119999,orig:139999,category:"electronics",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&h=600&fit=crop"},
+          {id:2,name:"Samsung Galaxy S25 Ultra 512GB",price:94999,orig:109999,category:"electronics",img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&h=600&fit=crop"},
+          {id:3,name:"Apple MacBook Pro M3 16GB 512GB SSD",price:159999,orig:179999,category:"electronics",img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&h=600&fit=crop"},
+          {id:4,name:"Sony WH-1000XM5 Wireless Headphones",price:29999,orig:34999,category:"electronics",img:"https://images.unsplash.com/photo-1510070009289-b5bc34383727?w=800&h=600&fit=crop"},
+          {id:5,name:"OnePlus 13 512GB 5G",price:64999,orig:69999,category:"electronics",img:"https://images.unsplash.com/photo-1510552781524-4c0a96597777?w=800&h=600&fit=crop"},
+          {id:6,name:"Sony PlayStation 5 Slim",price:49999,orig:54999,category:"electronics",img:"https://images.unsplash.com/photo-1606813907291-01cf41642c6e?w=800&h=600&fit=crop"},
+          {id:7,name:"Dell XPS 13 OLED i7 16GB",price:109999,orig:129999,category:"electronics",img:"https://images.unsplash.com/photo-1545239351-1141bd82e8a6?w=800&h=600&fit=crop"},
+          {id:8,name:"JBL Flip 6 Bluetooth Speaker",price:7999,orig:9999,category:"electronics",img:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop"},
+          {id:9,name:"Apple Watch Ultra 2 GPS + Cellular",price:79999,orig:89999,category:"electronics",img:"https://images.unsplash.com/photo-1524593855627-0880a8e79f3f?w=800&h=600&fit=crop"},
+          {id:10,name:"Bose QuietComfort Earbuds II",price:19999,orig:24999,category:"electronics",img:"https://images.unsplash.com/photo-1512499617640-c2f999018b72?w=800&h=600&fit=crop"},
+          {id:11,name:"LG 55-inch OLED 4K Smart TV",price:89999,orig:109999,category:"electronics",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=800&h=600&fit=crop"},
+          {id:12,name:"Canon EOS R5 Mirrorless Camera",price:299999,orig:349999,category:"electronics",img:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800&h=600&fit=crop"},
+          {id:37,name:"Xiaomi Power Bank 20000mAh",price:2499,orig:2999,category:"electronics",img:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop"},
+          {id:38,name:"Logitech MX Master 3 Mouse",price:7499,orig:8999,category:"electronics",img:"https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=800&h=600&fit=crop"},
+
+          {id:13,name:"Nike Air Max 270 React Men",price:8999,orig:11999,category:"clothing",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=600&fit=crop"},
+          {id:14,name:"Levis 501 Original Fit Jeans",price:3499,orig:4499,category:"clothing",img:"https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&h=600&fit=crop"},
+          {id:15,name:"Adidas Originals Hoodie Unisex",price:5499,orig:6999,category:"clothing",img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&h=600&fit=crop"},
+          {id:16,name:"Puma RS-X Sneakers White",price:7999,orig:9999,category:"clothing",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=600&fit=crop"},
+          {id:17,name:"Ray-Ban Wayfarer Sunglasses Black",price:8999,orig:10999,category:"clothing",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=600&fit=crop"},
+          {id:18,name:"Zara Slim Fit Cotton Shirt",price:2499,orig:3499,category:"clothing",img:"https://images.unsplash.com/photo-1585386959984-a4155223f3f8?w=800&h=600&fit=crop"},
+          {id:19,name:"Gucci Leather Belt Classic",price:12999,orig:15999,category:"clothing",img:"https://images.unsplash.com/photo-1528701800489-20be3c30c1d5?w=800&h=600&fit=crop"},
+          {id:20,name:"H&M Summer Floral Dress",price:1999,orig:2999,category:"clothing",img:"https://images.unsplash.com/photo-1529720317453-c8da503f2051?w=800&h=600&fit=crop"},
+          {id:39,name:"Uniqlo Ultra Light Down Jacket",price:3999,orig:4999,category:"clothing",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&h=600&fit=crop"},
+
+          {id:21,name:"Atomic Habits - James Clear",price:349,orig:499,category:"books",img:"https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=800&h=600&fit=crop"},
+          {id:22,name:"Rich Dad Poor Dad - Robert Kiyosaki",price:299,orig:399,category:"books",img:"https://images.unsplash.com/photo-1528209392022-57ec54a45c38?w=800&h=600&fit=crop"},
+          {id:23,name:"Sapiens - Yuval Noah Harari",price:499,orig:699,category:"books",img:"https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=800&h=600&fit=crop"},
+          {id:24,name:"The Psychology of Money - Morgan Housel",price:399,orig:499,category:"books",img:"https://images.unsplash.com/photo-1473864803180-ca1b3d93c9ce?w=800&h=600&fit=crop"},
+          {id:40,name:"Ikigai: The Japanese Secret",price:349,orig:499,category:"books",img:"https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800&h=600&fit=crop"},
+
+          {id:25,name:"Instant Pot Duo 7-in-1 Cooker",price:8999,orig:10999,category:"home",img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3133?w=800&h=600&fit=crop"},
+          {id:26,name:"Philips Air Fryer XL",price:12999,orig:15999,category:"home",img:"https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=800&h=600&fit=crop"},
+          {id:27,name:"IKEA Minimal Storage Cabinet",price:4999,orig:6999,category:"home",img:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop"},
+          {id:28,name:"Dyson V11 Cordless Vacuum Cleaner",price:44999,orig:52999,category:"home",img:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop"},
+          {id:41,name:"Set of 6 Ceramic Dinner Plates",price:1999,orig:2499,category:"home",img:"https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=600&fit=crop"},
+
+          {id:29,name:"Organic Brown Rice 5kg",price:599,orig:799,category:"groceries",img:"https://images.unsplash.com/photo-1586201375774-4593197c3a47?w=800&h=600&fit=crop"},
+          {id:30,name:"Almonds Premium 500g",price:499,orig:699,category:"groceries",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=600&fit=crop"},
+          {id:31,name:"Extra Virgin Olive Oil 1L",price:899,orig:1199,category:"groceries",img:"https://images.unsplash.com/photo-1587361697525-653cd20c4bfc?w=800&h=600&fit=crop"},
+          {id:32,name:"Organic Honey 500g Glass Jar",price:399,orig:599,category:"groceries",img:"https://images.unsplash.com/photo-1506619216599-9d16d0903dfd?w=800&h=600&fit=crop"},
+          {id:42,name:"Fresh Mixed Vegetables Pack 1kg",price:199,orig:249,category:"groceries",img:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=600&fit=crop"},
+
+          {id:33,name:"Apple AirTag 4 Pack",price:2499,orig:2999,category:"accessories",img:"https://images.unsplash.com/photo-1612178537253-5798b8bdb3df?w=800&h=600&fit=crop"},
+          {id:34,name:"Wireless Charging Pad 15W",price:1499,orig:1999,category:"accessories",img:"https://images.unsplash.com/photo-1596944924616-7b38e7cfac3a?w=800&h=600&fit=crop"},
+          {id:35,name:"Leather Phone Case for iPhone",price:999,orig:1499,category:"accessories",img:"https://images.unsplash.com/photo-1510552781524-4c0a96597777?w=800&h=600&fit=crop"},
+          {id:36,name:"Tempered Glass Screen Protector Pack of 3",price:499,orig:799,category:"accessories",img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&h=600&fit=crop"},
+          {id:43,name:"USB-C to Lightning Cable 1m",price:699,orig:999,category:"accessories",img:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&h=600&fit=crop"}
+        ];
+
+        this.cart = [];
+        this.orders = JSON.parse(localStorage.getItem('apna_orders') || '[]');
+        this.searchHistory = JSON.parse(localStorage.getItem('apna_search') || '[]');
+        this.currentFilter = 'all';
+        this.init();
+      }
+
+      init() {
+        this.renderProducts();
+        this.updateBadges();
+        this.renderSearchHistory();
+      }
+
+      renderProducts(products = this.products) {
+        const grid = document.getElementById('productGrid');
+        if (!products.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No products found for this search.</div>';
+          return;
+        }
+        grid.innerHTML = products.map(product => `
+          <div class="product" data-id="${product.id}">
+            <div class="img" style="background-image:url('${product.img}')"></div>
+            <div class="details">
+              <div class="name">${product.name}</div>
+              <div class="price-row">
+                <span class="price">₹${product.price.toLocaleString()}</span>
+                ${product.orig ? `<span class="orig">₹${product.orig.toLocaleString()}</span>` : ''}
+                ${product.orig ? `<span class="discount">${Math.round((product.orig - product.price) / product.orig * 100)}% OFF</span>` : ''}
+              </div>
+              <button class="add-cart" onclick="app.addToCart(${product.id})">Add to Cart</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      filterCat(element, category) {
+        document.querySelectorAll('.cat').forEach(cat => cat.classList.remove('active'));
+        element.classList.add('active');
+        this.currentFilter = category;
+        const filtered = category === 'all' ? this.products : this.products.filter(p => p.category === category);
+        this.renderProducts(filtered);
+      }
+
+      search() {
+        const input = document.getElementById('searchInput');
+        const query = input.value.toLowerCase().trim();
+        if (!query) {
+          this.filterCat(document.querySelector('.cat[data-cat="'+this.currentFilter+'"]'), this.currentFilter);
+          return;
+        }
+        this.addToSearchHistory(query);
+        const filtered = this.products.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+        this.renderProducts(filtered);
+        document.getElementById('searchHist').classList.remove('show');
+      }
+
+      handleSearchKey(event) {
+        if (event.key === 'Enter') this.search();
+        else if (event.key === 'Escape') {
+          document.getElementById('searchInput').value = '';
+          document.getElementById('searchHist').classList.remove('show');
+          this.filterCat(document.querySelector('.cat[data-cat="all"]'), 'all');
+        }
+      }
+
+      addToSearchHistory(query) {
+        if (!this.searchHistory.includes(query)) {
+          this.searchHistory.unshift(query);
+          if (this.searchHistory.length > 7) this.searchHistory.pop();
+          localStorage.setItem('apna_search', JSON.stringify(this.searchHistory));
+          this.renderSearchHistory();
+        }
+      }
+
+      renderSearchHistory() {
+        const hist = document.getElementById('searchHist');
+        if (!this.searchHistory.length) {
+          hist.innerHTML = '';
+          return;
+        }
+        hist.innerHTML = this.searchHistory.map(q => `<div class="hist-item" onclick="app.searchHistoryClick('${q}')">${q}</div>`).join('');
+      }
+
+      searchHistoryClick(query) {
+        document.getElementById('searchInput').value = query;
+        this.search();
+      }
+
+      addToCart(productId) {
+        const product = this.products.find(p => p.id === productId);
+        const cartItem = this.cart.find(item => item.id === productId);
+        if (cartItem) cartItem.quantity += 1;
+        else this.cart.push({...product, quantity:1});
+        this.updateBadges();
+        this.showNotification(`${product.name} added to cart`);
+      }
+
+      updateBadges() {
+        const cartCount = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.getElementById('cartBadge').textContent = cartCount;
+        document.getElementById('orderBadge').textContent = this.orders.length;
+      }
+
+      toggleCart() {
+        this.renderCart();
+        const modal = document.getElementById('cartModal');
+        const shouldOpen = !modal.classList.contains('open');
+        this.closeAll();
+        if (shouldOpen) {
+          modal.classList.add('open');
+          document.getElementById('overlay').classList.add('show');
+        }
+      }
+
+      closeCart() {
+        document.getElementById('cartModal').classList.remove('open');
+        if (!document.querySelector('.modal.open')) document.getElementById('overlay').classList.remove('show');
+      }
+
+      renderCart() {
+        const container = document.getElementById('cartItemsList');
+        const total = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        document.getElementById('grandTotal').textContent = total.toLocaleString();
+
+        if (!this.cart.length) {
+          container.innerHTML = '<div class="empty-state">🛒 Your cart is empty</div>';
+          return;
+        }
+
+        container.innerHTML = this.cart.map(item => `
+          <div class="cart-item">
+            <div class="cart-img" style="background-image:url('${item.img}')"></div>
+            <div class="item-info">
+              <div class="item-name">${item.name}</div>
+              <div class="item-price">₹${(item.price * item.quantity).toLocaleString()}</div>
+              <div class="qty-group">
+                <button class="qty-btn" onclick="app.updateQuantity(${item.id}, -1)">−</button>
+                <div class="qty">${item.quantity}</div>
+                <button class="qty-btn" onclick="app.updateQuantity(${item.id}, 1)">+</button>
+                <button class="remove-item" onclick="app.removeFromCart(${item.id})">×</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      updateQuantity(productId, change) {
+        const item = this.cart.find(i => i.id === productId);
+        if (!item) return;
+        item.quantity += change;
+        if (item.quantity <= 0) this.removeFromCart(productId);
+        else {
+          this.renderCart();
+          this.updateBadges();
+        }
+      }
+
+      removeFromCart(productId) {
+        this.cart = this.cart.filter(i => i.id !== productId);
+        this.renderCart();
+        this.updateBadges();
+      }
+
+      placeOrder() {
+        if (!this.cart.length) return;
+        const order = {
+          id: Date.now(),
+          items: [...this.cart],
+          total: this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+          date: new Date().toLocaleString(),
+          status: 'placed'
+        };
+        this.orders.unshift(order);
+        this.cart = [];
+        this.updateBadges();
+        this.renderCart();
+        this.closeCart();
+        this.showNotification('Order placed successfully');
+        localStorage.setItem('apna_orders', JSON.stringify(this.orders));
+      }
+
+      toggleTrack() {
+        this.renderOrders();
+        const modal = document.getElementById('trackModal');
+        const shouldOpen = !modal.classList.contains('open');
+        this.closeAll();
+        if (shouldOpen) {
+          modal.classList.add('open');
+          document.getElementById('overlay').classList.add('show');
+        }
+      }
+
+      closeTrack() {
+        document.getElementById('trackModal').classList.remove('open');
+        if (!document.querySelector('.modal.open')) document.getElementById('overlay').classList.remove('show');
+      }
+
+      renderOrders() {
+        const container = document.getElementById('ordersList');
+        this.orders = JSON.parse(localStorage.getItem('apna_orders') || '[]');
+        if (!this.orders.length) {
+          container.innerHTML = '<div class="empty-state">📦 You have not placed any orders yet.</div>';
+          return;
+        }
+        container.innerHTML = this.orders.map(order => `
+          <div class="order-card">
+            <div class="order-top">
+              <div>Order #${order.id.toString().slice(-6)}</div>
+              <span class="status-badge status ${order.status}">${order.status.toUpperCase()}</span>
+            </div>
+            <div>Amount: ₹${order.total.toLocaleString()}</div>
+            <div style="font-size:0.8rem;color:#666;margin-top:0.2rem">${order.date}</div>
+            ${order.items.slice(0,2).map(item => `<div style="font-size:0.8rem;margin-top:0.15rem">${item.name} ×${item.quantity}</div>`).join('')}
+            ${order.items.length > 2 ? `<div style="font-size:0.8rem;margin-top:0.15rem">+${order.items.length - 2} more items</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      toggleComm() {
+        const modal = document.getElementById('commModal');
+        const shouldOpen = !modal.classList.contains('open');
+        this.closeAll();
+        if (shouldOpen) {
+          modal.classList.add('open');
+          document.getElementById('overlay').classList.add('show');
+          setTimeout(() => document.getElementById('commInput').focus(), 50);
+        }
+      }
+
+      closeComm() {
+        document.getElementById('commModal').classList.remove('open');
+        if (!document.querySelector('.modal.open')) document.getElementById('overlay').classList.remove('show');
+      }
+
+      handleCommKey(e) {
+        if (e.key === 'Enter') this.sendComm();
+        if (e.key === 'Escape') this.closeComm();
+      }
+
+      sendComm() {
+        const input = document.getElementById('commInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const chat = document.getElementById('commChat');
+        const userBox = document.createElement('div');
+        userBox.className = 'msg-user';
+        userBox.textContent = text;
+        chat.appendChild(userBox);
+
+        const botBox = document.createElement('div');
+        botBox.className = 'msg-bot';
+        botBox.textContent = this.generateReply(text);
+        chat.appendChild(botBox);
+
+        input.value = '';
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      generateReply(question) {
+        const q = question.toLowerCase();
+        const matched = this.products.find(p => q.includes(p.name.toLowerCase()) || p.name.toLowerCase().split(' ').some(word => word.length > 3 && q.includes(word)));
+
+        if (matched) {
+          const discount = matched.orig ? Math.round(((matched.orig - matched.price) / matched.orig) * 100) : 0;
+          if (q.includes('price') || q.includes('cost')) return `${matched.name} price is ₹${matched.price.toLocaleString()}. Original price is ₹${matched.orig.toLocaleString()} and discount is ${discount}% OFF.`;
+          if (q.includes('discount') || q.includes('offer')) return `${matched.name} currently has ${discount}% OFF. Selling price is ₹${matched.price.toLocaleString()}.`;
+          if (q.includes('category')) return `${matched.name} belongs to ${matched.category} category.`;
+          if (q.includes('warranty')) return `${matched.name} can be shown with a standard 1-year manufacturer warranty if it is an electronic product.`;
+          if (q.includes('delivery') || q.includes('shipping')) return `${matched.name} can be delivered in 3 to 7 business days based on location and availability.`;
+          if (q.includes('return') || q.includes('refund')) return `${matched.name} can have a 7-day return option for damaged, defective, or incorrect product delivery.`;
+          return `${matched.name} is available for ₹${matched.price.toLocaleString()} in ${matched.category} category with ${discount}% OFF.`;
+        }
+
+        if (q.includes('delivery') || q.includes('shipping')) return 'Most products can be delivered in 3 to 7 business days depending on user location.';
+        if (q.includes('return') || q.includes('refund')) return 'You can show a 7-day return and refund policy for damaged or wrong products.';
+        if (q.includes('warranty')) return 'For demo purpose, electronics can be shown with 1-year manufacturer warranty.';
+        if (q.includes('best') && q.includes('book')) return 'Popular books are Atomic Habits, Rich Dad Poor Dad, Sapiens, The Psychology of Money, and Ikigai.';
+
+        return 'Please ask with product name, for example: price of iPhone, discount on Nike shoes, warranty for Sony headphones.';
+      }
+
+      closeAll() {
+        document.getElementById('cartModal').classList.remove('open');
+        document.getElementById('trackModal').classList.remove('open');
+        document.getElementById('commModal').classList.remove('open');
+        document.getElementById('overlay').classList.remove('show');
+      }
+
+      showNotification(message) {
+        const oldTitle = document.title;
+        document.title = message;
+        setTimeout(() => { document.title = oldTitle; }, 1800);
+      }
+    }
+
+    const app = new ApnaMartApp();
+
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', function () {
+      const hist = document.getElementById('searchHist');
+      if (this.value.trim().length > 0 && app.searchHistory.length) hist.classList.add('show');
+      else hist.classList.remove('show');
+    });
+
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', e => e.stopPropagation());
+    });
+  </script>
+</body>
+</html>
